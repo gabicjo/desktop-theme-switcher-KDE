@@ -164,7 +164,11 @@ theme-editor/
   main.py               # GUI editor for profiles.json
   run.sh
   desktop-theme-switcher-editor.desktop
+  pyproject.toml        # dependencies (PySide6)
 profiles.example.json
 install.sh              # installs widget, editor launcher and desktop entry
 uninstall.sh            # removes them (keeps profiles.json)
+packaging/
+  build-rpm.sh          # builds the editor RPM (bundles .venv)
+  desktop-theme-switcher-editor.spec
 ```
