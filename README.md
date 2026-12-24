@@ -10,7 +10,7 @@ A Plasma 6 panel widget that applies desktop theme profiles from a JSON config. 
 - Plasma style (desktop theme)
 - Window decoration
 - VS Code color and icon themes (set `workbench.colorTheme` and `workbench.iconTheme` in `~/.config/Code/User/settings.json`; existing file formatting is kept)
-- Konsole color scheme (sets `ColorScheme` in `~/.local/share/konsole/taeyang.profile`)
+- Konsole color scheme (sets `ColorScheme` in the Konsole default profile from `~/.config/konsolerc` `DefaultProfile`)
 - Spicetify color scheme (`spicetify config color_scheme <name>` then `spicetify apply`)
 - Icon theme
 - Obsidian vault accent color (optional, per profile)
@@ -55,7 +55,7 @@ Fields:
 - `windowDecoration` (string): KWin decoration library (e.g. `org.kde.breeze`), or an Aurorae theme name (e.g. from `~/.local/share/aurorae/themes`)
 - `vscodeColorTheme` (string, optional): VS Code color theme label (e.g. `Gruvbox Dark Hard`, `Catppuccin Mocha`). Sets `workbench.colorTheme` in `~/.config/Code/User/settings.json`, replacing only the value (comments and trailing commas are kept). Creates the file if it does not exist. The editor lists themes from installed extensions in `~/.vscode/extensions/`.
 - `vscodeIconTheme` (string, optional): VS Code icon theme id (e.g. `gruvbox-material-icon-theme`). Sets `workbench.iconTheme` in `~/.config/Code/User/settings.json` the same way. The editor lists ids from installed extensions.
-- `konsoleColorScheme` (string, optional): Konsole color scheme name (file stem of `~/.local/share/konsole/<name>.colorscheme`, e.g. `Gruvbox`). The editor only lists installed schemes. Sets `ColorScheme` in `~/.local/share/konsole/taeyang.profile`; the widget refuses schemes whose `.colorscheme` file is missing.
+- `konsoleColorScheme` (string, optional): Konsole color scheme name (file stem of `~/.local/share/konsole/<name>.colorscheme`, e.g. `Gruvbox`). The editor only lists installed schemes. Sets `ColorScheme` in the Konsole default profile (path from `DefaultProfile` in `~/.config/konsolerc`, resolved under `~/.local/share/konsole`). The widget refuses schemes whose `.colorscheme` file is missing and stops with an error when `DefaultProfile` is not set.
 - `spicetifyColorScheme` (string, optional): Spicetify color scheme. Allowed values: `blue-dark`, `blue-light`, `gray-dark`, `gray-light`, `green-dark`, `green-light`, `orange-dark`, `orange-light`, `purple-dark`, `purple-light`, `red-dark`, `red-light`, `rose-pine`, `rose-pine-moon`, `rose-pine-dawn`, `tokyo-night`. Runs `spicetify config color_scheme <name>` then `spicetify apply`. The editor only lists these themes.
 - `obsidianVault` (string, optional): path to an Obsidian vault root
 - `obsidianAccentColor` (string, optional): hex accent color (`#RRGGBB`). When both fields are set, applying the profile closes Obsidian if it is running (editing the file while Obsidian is open is lost — Obsidian writes its in-memory appearance back over external edits), sets `accentColor` (and `accentColorFollowTheme: false`) in `<obsidianVault>/.obsidian/appearance.json` (creating the file if missing), preserving all other keys, then reopens Obsidian only if it was running (if it was closed, the next launch picks up the new color). Works with native and Flatpak (`flatpak kill`/`flatpak run`) installs. Invalid hex values are ignored by the widget and omitted by the editor on save (with a warning).

@@ -239,7 +239,8 @@ function vscodeIconThemeCommand(theme) {
 }
 
 function konsoleColorSchemeCommand(scheme) {
-    // Sets ColorScheme in [Appearance] of ~/.local/share/konsole/taeyang.profile.
+    // Sets ColorScheme in [Appearance] of the Konsole default profile, as
+    // declared by DefaultProfile in ~/.config/konsolerc.
     // Refuses schemes without a matching .colorscheme file. Keeps all other
     // lines untouched; adds [Appearance]/ColorScheme if missing.
     // Args: argv[1]=scheme name (file stem).
@@ -249,7 +250,19 @@ function konsoleColorSchemeCommand(scheme) {
         "d=pathlib.Path.home()/'.local/share/konsole'",
         "if not (d/(scheme+'.colorscheme')).is_file():",
         "    print('konsole scheme not found: '+scheme, file=sys.stderr); sys.exit(2)",
-        "prof=d/'taeyang.profile'",
+        "rc=pathlib.Path.home()/'.config'/'konsolerc'",
+        "name=''",
+        "if rc.is_file():",
+        "    sec=None",
+        "    for l in rc.read_text(errors='ignore').splitlines():",
+        "        s=l.strip()",
+        "        if s.startswith('[') and s.endswith(']'):",
+        "            sec=s[1:-1]; continue",
+        "        if sec=='Desktop Entry' and re.match(r'DefaultProfile\\s*=', s):",
+        "            name=s.split('=',1)[1].strip(); break",
+        "if not name:",
+        "    print('konsole default profile not set (DefaultProfile in ~/.config/konsolerc)', file=sys.stderr); sys.exit(2)",
+        "prof=pathlib.Path(name).expanduser() if name.startswith(('/', '~')) else d/name",
         "if not prof.is_file():",
         "    print('konsole profile not found: '+str(prof), file=sys.stderr); sys.exit(2)",
         "lines=prof.read_text().splitlines()",

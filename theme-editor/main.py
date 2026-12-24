@@ -2,6 +2,7 @@
 import json
 import os
 import re
+import socket
 import subprocess
 import sys
 from pathlib import Path
@@ -27,8 +28,36 @@ SPICETIFY_THEMES = [
     "rose-pine", "rose-pine-moon", "rose-pine-dawn", "tokyo-night",
 ]
 KONSOLE_DIR = Path.home() / ".local/share/konsole"
-KONSOLE_NOTE = ("Only schemes installed in ~/.local/share/konsole (*.colorscheme) are listed. "
-                "Sets ColorScheme in ~/.local/share/konsole/taeyang.profile when the profile is applied.")
+PROMPT = f"{os.environ.get('USER') or os.environ.get('LOGNAME') or 'user'}@{socket.gethostname() or 'localhost'}"
+
+
+def konsole_default_profile():
+    """Return the Konsole default profile Path from ~/.config/konsolerc, or None."""
+    rc = Path.home() / ".config" / "konsolerc"
+    name = ""
+    try:
+        section = None
+        for raw in rc.read_text(errors="ignore").splitlines():
+            line = raw.strip()
+            if line.startswith("[") and line.endswith("]"):
+                section = line[1:-1]
+                continue
+            if section == "Desktop Entry" and re.match(r"DefaultProfile\s*=", line):
+                name = line.split("=", 1)[1].strip()
+                break
+    except Exception:
+        return None
+    if not name:
+        return None
+    p = Path(os.path.expanduser(name))
+    return p if p.is_absolute() else KONSOLE_DIR / name
+
+
+def konsole_note() -> str:
+    prof = konsole_default_profile()
+    target = str(prof) if prof else "the Konsole default profile (DefaultProfile in ~/.config/konsolerc)"
+    return ("Only schemes installed in ~/.local/share/konsole (*.colorscheme) are listed. "
+            f"Sets ColorScheme in {target} when the profile is applied.")
 
 _HEX_RE = re.compile(r"^#?([0-9a-fA-F]{6})$")
 
@@ -615,7 +644,7 @@ class KonsolePreviewWidget(QFrame):
 
         # line 1: prompt
         segments = [
-            ("taeyang@pc", c("Color2Intense", fg)),
+            (PROMPT, c("Color2Intense", fg)),
             (":", fg), ("~", c("Color4Intense", fg)),
             ("$ ", fg), ("ls --color", fg),
         ]
@@ -654,7 +683,7 @@ class KonsolePreviewWidget(QFrame):
         y += lh
         if y + fm.height() < r.bottom() - strip_h:
             p.setPen(c("ForegroundFaint", fg))
-            p.drawText(x0, y + fm.ascent(), "taeyang@pc:~$ _")
+            p.drawText(x0, y + fm.ascent(), f"{PROMPT}:~$ _")
         p.end()
 
 
@@ -869,7 +898,7 @@ class MainWindow(QMainWindow):
         kl.addLayout(row)
         self.konsole_preview = KonsolePreviewWidget()
         kl.addWidget(self.konsole_preview)
-        self.konsole_note = QLabel(KONSOLE_NOTE)
+        self.konsole_note = QLabel(konsole_note())
         self.konsole_note.setWordWrap(True)
         self.konsole_note.setStyleSheet("color: palette(mid);")
         kl.addWidget(self.konsole_note)
@@ -1185,7 +1214,7 @@ class MainWindow(QMainWindow):
             self.konsole_note.setText(f"Warning: '{name}' is not installed in {KONSOLE_DIR} ({name}.colorscheme is missing). The saved value is kept in the profile; pick an installed scheme to replace it.")
             self.konsole_note.setStyleSheet("color: #b7791f;")
         else:
-            self.konsole_note.setText(KONSOLE_NOTE)
+            self.konsole_note.setText(konsole_note())
             self.konsole_note.setStyleSheet("color: palette(mid);")
 
     def update_deco_preview(self):
