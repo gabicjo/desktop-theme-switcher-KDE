@@ -391,6 +391,29 @@ function dbusSignal(path, iface, signal, args) {
         "; else true; fi)";
 }
 
+function defaultProfiles() {
+    // Starter profiles that only use themes shipped with Plasma 6, so a
+    // fresh install can apply something useful before editing the config.
+    return [
+        {
+            name: "Breeze Dark",
+            colorScheme: "BreezeDark",
+            iconTheme: "breeze-dark",
+            applicationStyle: "Breeze",
+            plasmaStyle: "breeze-dark",
+            windowDecoration: "org.kde.breeze"
+        },
+        {
+            name: "Breeze Light",
+            colorScheme: "BreezeLight",
+            iconTheme: "breeze",
+            applicationStyle: "Breeze",
+            plasmaStyle: "breeze",
+            windowDecoration: "org.kde.breeze"
+        }
+    ];
+}
+
 function commandsForProfile(profile) {
     var cmds = [];
     if (!profile || typeof profile !== "object") return cmds;

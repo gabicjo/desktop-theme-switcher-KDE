@@ -19,7 +19,7 @@ The format is extensible: unknown fields are ignored, and new handlers can be ad
 
 ## JSON config
 
-Default path (created by you):
+Default path: `~/.config/desktop-theme-switcher/profiles.json`. The widget and the editor create it automatically with two starter profiles (Breeze Dark and Breeze Light) when it does not exist. To start from the example instead, copy it before the first run:
 
 ```bash
 mkdir -p ~/.config/desktop-theme-switcher

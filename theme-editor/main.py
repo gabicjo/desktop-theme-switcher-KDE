@@ -79,6 +79,28 @@ def expand_home(p: str) -> str:
     return os.path.expanduser(p)
 
 
+def default_profiles():
+    """Starter profiles that only use themes shipped with Plasma 6."""
+    return [
+        {
+            "name": "Breeze Dark",
+            "colorScheme": "BreezeDark",
+            "iconTheme": "breeze-dark",
+            "applicationStyle": "Breeze",
+            "plasmaStyle": "breeze-dark",
+            "windowDecoration": "org.kde.breeze",
+        },
+        {
+            "name": "Breeze Light",
+            "colorScheme": "BreezeLight",
+            "iconTheme": "breeze",
+            "applicationStyle": "Breeze",
+            "plasmaStyle": "breeze",
+            "windowDecoration": "org.kde.breeze",
+        },
+    ]
+
+
 def find_sample_image() -> str:
     candidates = [
         "/usr/share/wallpapers/Next/contents/images/1920x1080.png",
@@ -1080,13 +1102,16 @@ class MainWindow(QMainWindow):
         self.path_label.setText(str(self.config_path))
         self.profiles = []
         self.list.clear()
+        created = False
         if not self.config_path.exists():
-            self.set_status(f"Config not found. It will be created on Save: {self.config_path}")
-            self.mark_dirty(False)
-            self.current_index = -1
-            self.clear_form()
-            self.update_previews()
-            return
+            try:
+                self.config_path.parent.mkdir(parents=True, exist_ok=True)
+                self.config_path.write_text(json.dumps(default_profiles(), indent=2, ensure_ascii=False) + "\n")
+                created = True
+            except Exception as e:
+                QMessageBox.critical(self, "Error creating config", f"Could not create default config:\n{e}")
+                self.set_status("Error creating default config.")
+                return
         try:
             data = json.loads(self.config_path.read_text())
             if not isinstance(data, list):
@@ -1107,7 +1132,10 @@ class MainWindow(QMainWindow):
             self.current_index = -1
             self.clear_form()
         self.mark_dirty(False)
-        self.set_status(f"Loaded {len(self.profiles)} profile(s).")
+        if created:
+            self.set_status(f"Created default config with {len(self.profiles)} profile(s): {self.config_path}")
+        else:
+            self.set_status(f"Loaded {len(self.profiles)} profile(s).")
         self.update_previews()
 
     def clear_form(self):

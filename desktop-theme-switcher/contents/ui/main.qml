@@ -96,8 +96,16 @@ PlasmoidItem {
         clearErrors();
         statusMessage = i18n("Loading profiles…");
         var path = configPath;
+        var slash = path.lastIndexOf("/");
+        var dir = slash > 0 ? path.substring(0, slash) : (slash === 0 ? "/" : ".");
+        var q = Apply.shellQuote(path);
+        var qdir = Apply.shellQuote(dir);
+        var seed = Apply.shellQuote(JSON.stringify(Apply.defaultProfiles(), null, 2) + "\n");
+        // Create a starter config when the file is missing, then print it.
         // Read file via executable DataSource (Plasma 6 / plasma5support)
-        readSource.connectSource("cat " + Apply.shellQuote(path));
+        var cmd = "if [ ! -f " + q + " ]; then mkdir -p " + qdir +
+            " && printf '%s' " + seed + " > " + q + "; fi; cat " + q;
+        readSource.connectSource(cmd);
     }
 
     function expandHome(p) {
