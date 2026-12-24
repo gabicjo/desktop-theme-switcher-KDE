@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+import copy
 import json
 import os
 import re
@@ -7,12 +8,12 @@ import subprocess
 import sys
 from pathlib import Path
 
-from PySide6.QtCore import Qt, QSize
-from PySide6.QtGui import QIcon, QPixmap, QColor, QPalette, QFont
+from PySide6.QtCore import Qt, QSize, QRectF
+from PySide6.QtGui import QIcon, QPixmap, QColor, QPalette, QFont, QPainter
 from PySide6.QtWidgets import (
     QApplication, QMainWindow, QWidget, QListWidget, QListWidgetItem,
     QHBoxLayout, QVBoxLayout, QFormLayout, QLineEdit, QPushButton,
-    QFileDialog, QLabel, QMessageBox, QComboBox, QSplitter, QGroupBox,
+    QCheckBox, QFileDialog, QLabel, QMessageBox, QComboBox, QSplitter, QGroupBox,
     QScrollArea, QFrame, QSizePolicy, QGridLayout, QToolButton, QStyleFactory,
     QColorDialog
 )
@@ -20,7 +21,6 @@ from PySide6.QtWidgets import (
 APP_TITLE = "Desktop Theme Switcher Editor"
 DEFAULT_CONFIG = Path.home() / ".config/desktop-theme-switcher/profiles.json"
 
-PROFILE_KEYS = ["name", "wallpaper", "colorScheme", "iconTheme", "applicationStyle", "plasmaStyle", "windowDecoration", "vscodeColorTheme", "vscodeIconTheme", "konsoleColorScheme", "spicetifyColorScheme", "obsidianVault", "obsidianAccentColor"]
 SPICETIFY_THEMES = [
     "blue-dark", "blue-light", "gray-dark", "gray-light",
     "green-dark", "green-light", "orange-dark", "orange-light",
@@ -207,13 +207,10 @@ def list_icon_themes():
         for p in base.iterdir():
             if p.is_dir() and (p / "index.theme").exists():
                 themes.append(p.name)
-    # filter common non-themes
-    hidden = {"hicolor", "locolor"}
-    res = sorted({t for t in themes if t not in hidden}, key=str.lower)
-    # put hicolor at end if present
-    for h in ["hicolor"]:
-        if h in themes:
-            res.append(h)
+    # Filter common non-themes; keep hicolor last as a fallback.
+    res = sorted({t for t in themes if t != "locolor" and t != "hicolor"}, key=str.lower)
+    if "hicolor" in themes:
+        res.append("hicolor")
     return res
 
 
@@ -529,7 +526,6 @@ class ColorPreviewWidget(QFrame):
 
     def paintEvent(self, event):
         super().paintEvent(event)
-        from PySide6.QtGui import QPainter, QFontMetrics
         p = QPainter(self)
         r = self.rect().adjusted(8, 8, -8, -8)
         # background
@@ -591,8 +587,6 @@ class WindowPreviewWidget(QFrame):
 
     def paintEvent(self, event):
         super().paintEvent(event)
-        from PySide6.QtGui import QPainter
-        from PySide6.QtCore import QRectF
         p = QPainter(self)
         p.setRenderHint(QPainter.Antialiasing)
         r = self.rect().adjusted(10, 10, -10, -10)
@@ -669,7 +663,6 @@ class KonsolePreviewWidget(QFrame):
 
     def paintEvent(self, event):
         super().paintEvent(event)
-        from PySide6.QtGui import QPainter
         p = QPainter(self)
         p.setRenderHint(QPainter.Antialiasing)
         colors = parse_konsole_scheme(self._scheme) if self._scheme else {}
@@ -1060,7 +1053,6 @@ class MainWindow(QMainWindow):
         b2.setEnabled(False)
         le = QLineEdit("Text input")
         le.setMaximumWidth(180)
-        from PySide6.QtWidgets import QCheckBox
         cb = QCheckBox("Option")
         cb.setChecked(True)
         l.addWidget(b1)
@@ -1080,7 +1072,7 @@ class MainWindow(QMainWindow):
 
     def populate_options(self):
         self.loading = True
-        def fill(combo, items, placeholder="(custom)"):
+        def fill(combo, items):
             combo.blockSignals(True)
             combo.clear()
             combo.addItem("")  # empty = not set
@@ -1398,7 +1390,6 @@ class MainWindow(QMainWindow):
             self.set_status("Select a profile to duplicate.")
             return
         self.apply_form_to_current()
-        import copy
         p = copy.deepcopy(self.profiles[row])
         base = str(p.get("name") or "Profile").strip() or "Profile"
         # "One (copy)" duplicated again becomes "One (copy 2)", not nested copies.

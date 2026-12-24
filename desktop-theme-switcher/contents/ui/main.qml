@@ -12,19 +12,15 @@ import "apply.js" as Apply
 PlasmoidItem {
     id: root
 
-    // Config
-    readonly property string defaultConfigPath: {
+    readonly property string homePath: {
         var home = StandardPaths.writableLocation(StandardPaths.HomeLocation).toString();
-        if (home.indexOf("file://") === 0) home = home.substring(7);
-        return home + "/.config/desktop-theme-switcher/profiles.json";
+        return home.indexOf("file://") === 0 ? home.substring(7) : home;
     }
+    // Config
+    readonly property string defaultConfigPath: homePath + "/.config/desktop-theme-switcher/profiles.json"
     function resolvePath(p) {
         var s = String(p || "");
-        if (s.indexOf("~/") === 0) {
-            var home = StandardPaths.writableLocation(StandardPaths.HomeLocation).toString();
-            if (home.indexOf("file://") === 0) home = home.substring(7);
-            return home + s.substring(1);
-        }
+        if (s.indexOf("~/") === 0) return homePath + s.substring(1);
         return s;
     }
     readonly property string configPath: resolvePath((Plasmoid.configuration.configPath && Plasmoid.configuration.configPath.length > 0)
@@ -108,25 +104,15 @@ PlasmoidItem {
         readSource.connectSource(cmd);
     }
 
-    function expandHome(p) {
-        var s = String(p || "");
-        if (s.indexOf("~/") === 0) {
-            var home = StandardPaths.writableLocation(StandardPaths.HomeLocation).toString();
-            if (home.indexOf("file://") === 0) home = home.substring(7);
-            return home + s.substring(1);
-        }
-        return s;
-    }
-
     function normalizeProfile(p) {
         var out = {};
         for (var k in p) {
             if (!p.hasOwnProperty(k)) continue;
             out[k] = p[k];
         }
-        if (out.wallpaper) out.wallpaper = expandHome(out.wallpaper);
-        if (out.wallpaperPath) out.wallpaperPath = expandHome(out.wallpaperPath);
-        if (out.obsidianVault) out.obsidianVault = expandHome(out.obsidianVault);
+        if (out.wallpaper) out.wallpaper = resolvePath(out.wallpaper);
+        if (out.wallpaperPath) out.wallpaperPath = resolvePath(out.wallpaperPath);
+        if (out.obsidianVault) out.obsidianVault = resolvePath(out.obsidianVault);
         // Ensure a name exists for display
         if (!out.name || String(out.name).length === 0) {
             var wp = out.wallpaper ? String(out.wallpaper) : "";
@@ -182,9 +168,7 @@ PlasmoidItem {
         // Errors are logged to /tmp/desktop-theme-switcher-editor.log for debugging.
         var script = Qt.resolvedUrl("../../../theme-editor/run.sh").toString();
         if (script.indexOf("file://") === 0) script = script.substring(7);
-        var home = StandardPaths.writableLocation(StandardPaths.HomeLocation).toString();
-        if (home.indexOf("file://") === 0) home = home.substring(7);
-        var localBin = home + "/.local/bin/desktop-theme-switcher-editor";
+        var localBin = homePath + "/.local/bin/desktop-theme-switcher-editor";
         var cfg = Apply.shellQuote(configPath);
         var logFile = Apply.shellQuote("/tmp/desktop-theme-switcher-editor.log");
 
@@ -202,10 +186,10 @@ PlasmoidItem {
         var conds = [];
         if (editorPath && editorPath.length > 0) {
             conds.push("[ -x " + Apply.shellQuote(editorPath) + " ] && { " + tryCmd(Apply.shellQuote(editorPath)) + "; exit 0; }");
-            conds.push("[ -f " + Apply.shellQuote(editorPath) + " ] && { setsid python3 " + Apply.shellQuote(editorPath) + " </dev/null >>$LOG 2>&1 & echo launched:$!; exit 0; }");
+            conds.push("[ -f " + Apply.shellQuote(editorPath) + " ] && { " + tryCmd("python3 " + Apply.shellQuote(editorPath)) + "; exit 0; }");
         }
         conds.push("[ -x " + Apply.shellQuote(localBin) + " ] && { " + tryCmd(Apply.shellQuote(localBin)) + "; exit 0; }");
-        conds.push("command -v desktop-theme-switcher-editor >/dev/null 2>&1 && { setsid desktop-theme-switcher-editor </dev/null >>$LOG 2>&1 & echo launched:$!; exit 0; }");
+        conds.push("command -v desktop-theme-switcher-editor >/dev/null 2>&1 && { " + tryCmd("desktop-theme-switcher-editor") + "; exit 0; }");
         conds.push("[ -x " + Apply.shellQuote(script) + " ] && { " + tryCmd(Apply.shellQuote(script)) + "; exit 0; }");
         conds.push("echo 'editor not found (tried editorPath, ~/.local/bin, PATH, repo)' >>$LOG; echo not-found >&2; exit 127");
         var cmd = parts.join("; ") + "; " + conds.join("; ");

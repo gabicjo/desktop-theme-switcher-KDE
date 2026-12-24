@@ -13,11 +13,6 @@ function fileUrl(path) {
     return "file://" + p;
 }
 
-function expandHome(path) {
-    var p = String(path || "");
-    return p;
-}
-
 function pick(profile, keys) {
     for (var i = 0; i < keys.length; i++) {
         var k = keys[i];
