@@ -38,8 +38,7 @@ edit and remove Desktop Theme Switcher profiles stored in
 It ships with a bundled Python virtual environment (.venv with PySide6)
 installed under %{_datadir}/desktop-theme-switcher-editor/.venv and
 therefore does not depend on a system PySide6 package. The bundled
-interpreter symlinks to the system Python (/usr/bin/python3.15 on
-Fedora 45).
+interpreter symlinks to the system Python.
 
 %prep
 :
