@@ -4,5 +4,8 @@ __pycache__/
 .venv/
 venv/
 
+# Build artifacts
+packaging/rpmbuild/
+
 # Freebuff Desktop metadata
 .freebuff/
