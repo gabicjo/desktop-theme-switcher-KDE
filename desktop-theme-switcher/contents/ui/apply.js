@@ -193,16 +193,22 @@ function obsidianCommand(vault, color) {
 
 function vscodeSettingCommand(settingKey, value) {
     // Sets one string setting (e.g. workbench.colorTheme or
-    // workbench.iconTheme) in ~/.config/Code/User/settings.json.
+    // workbench.iconTheme) in settings.json of the detected VS Code-family
+    // editor (VS Code, Code - OSS, Insiders, VSCodium, including Flatpak
+    // variants). Uses the first existing settings.json; if none exists,
+    // falls back to ~/.config/Code/User/settings.json.
     // Keeps the file's existing formatting (including JSONC comments and
     // trailing commas): only the value is replaced. If the key is missing,
     // it is inserted before the final closing brace. Creates the file if
     // it does not exist. Args: argv[1]=key, argv[2]=value.
     var code = [
-        "import json,re,sys,pathlib",
+        "import json,os,re,sys,pathlib",
         "key=sys.argv[1]",
         "theme=sys.argv[2]",
-        "p=pathlib.Path.home()/'.config/Code/User/settings.json'",
+        "home=pathlib.Path.home()",
+        "xdg=pathlib.Path(os.environ.get('XDG_CONFIG_HOME') or (home/'.config'))",
+        "cands=[xdg/'Code'/'User'/'settings.json', xdg/'Code - OSS'/'User'/'settings.json', xdg/'Code - Insiders'/'User'/'settings.json', xdg/'VSCodium'/'User'/'settings.json', home/'.var/app/com.visualstudio.code/config/Code/User/settings.json', home/'.var/app/com.visualstudio.code-oss/config/Code - OSS/User/settings.json', home/'.var/app/com.visualstudio.code-insiders/config/Code - Insiders/User/settings.json', home/'.var/app/com.vscodium.codium/config/VSCodium/User/settings.json']",
+        "p=next((c for c in cands if c.is_file()), cands[0])",
         "try:",
         "    txt=p.read_text() if p.exists() else ''",
         "except Exception as e:",

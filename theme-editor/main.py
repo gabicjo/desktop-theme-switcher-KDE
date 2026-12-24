@@ -218,15 +218,59 @@ def list_window_decorations():
     return res
 
 
+def vscode_config_dirs():
+    """User settings directories for common VS Code-family installs."""
+    home = Path.home()
+    xdg = Path(os.environ.get("XDG_CONFIG_HOME") or (home / ".config"))
+    return [
+        xdg / "Code" / "User",
+        xdg / "Code - OSS" / "User",
+        xdg / "Code - Insiders" / "User",
+        xdg / "VSCodium" / "User",
+        home / ".var/app/com.visualstudio.code/config/Code/User",
+        home / ".var/app/com.visualstudio.code-oss/config/Code - OSS/User",
+        home / ".var/app/com.visualstudio.code-insiders/config/Code - Insiders/User",
+        home / ".var/app/com.vscodium.codium/config/VSCodium/User",
+    ]
+
+
+def vscode_settings_path() -> Path:
+    """Path of the first existing settings.json, else the default VS Code path."""
+    candidates = [d / "settings.json" for d in vscode_config_dirs()]
+    for p in candidates:
+        if p.is_file():
+            return p
+    return candidates[0]
+
+
+def vscode_note() -> str:
+    return ("Sets workbench.colorTheme and workbench.iconTheme in "
+            f"{vscode_settings_path()} when the profile is applied.")
+
+
+def vscode_extension_dirs():
+    home = Path.home()
+    return [
+        home / ".vscode" / "extensions",
+        home / ".vscode-oss" / "extensions",
+        home / ".vscode-insiders" / "extensions",
+        home / ".var/app/com.visualstudio.code/data/vscode/extensions",
+        home / ".var/app/com.visualstudio.code-oss/data/vscode/extensions",
+        home / ".var/app/com.visualstudio.code-insiders/data/vscode/extensions",
+        home / ".var/app/com.vscodium.codium/data/vscode/extensions",
+    ]
+
+
 def _list_vscode_contributed(field, id_first):
-    """List theme names from installed VS Code extensions.
+    """List theme names from installed VS Code-family extensions.
 
     id_first=True returns theme ids (for workbench.iconTheme); otherwise
     labels (for workbench.colorTheme, which stores labels).
     """
-    ext_dir = Path.home() / ".vscode/extensions"
     names = []
-    if ext_dir.is_dir():
+    for ext_dir in vscode_extension_dirs():
+        if not ext_dir.is_dir():
+            continue
         for pkg in sorted(ext_dir.glob("*/package.json")):
             try:
                 data = json.loads(pkg.read_text(encoding="utf-8-sig", errors="ignore"))
@@ -881,7 +925,7 @@ class MainWindow(QMainWindow):
         row.addWidget(QLabel("Icon theme:"))
         row.addWidget(self.vscode_icon_combo, 1)
         vl.addLayout(row)
-        self.vscode_note = QLabel("Sets workbench.colorTheme and workbench.iconTheme in ~/.config/Code/User/settings.json when the profile is applied.")
+        self.vscode_note = QLabel(vscode_note())
         self.vscode_note.setWordWrap(True)
         self.vscode_note.setStyleSheet("color: palette(mid);")
         vl.addWidget(self.vscode_note)
