@@ -171,15 +171,12 @@ PlasmoidItem {
         //  2) ~/.local/bin/desktop-theme-switcher-editor (plasmashell PATH may miss ~/.local/bin)
         //  3) desktop-theme-switcher-editor found in PATH
         //  4) repo-local theme-editor/run.sh relative to this file (dev mode)
-        //  5) well-known workspace location for this project
-        //  6) shallow `find` under ~/Documentos for theme-editor/run.sh
         // Errors are logged to /tmp/desktop-theme-switcher-editor.log for debugging.
         var script = Qt.resolvedUrl("../../../theme-editor/run.sh").toString();
         if (script.indexOf("file://") === 0) script = script.substring(7);
         var home = StandardPaths.writableLocation(StandardPaths.HomeLocation).toString();
         if (home.indexOf("file://") === 0) home = home.substring(7);
         var localBin = home + "/.local/bin/desktop-theme-switcher-editor";
-        var knownRepo = home + "/Documentos/Projetos (novos)/Extensão KDE/theme-editor/run.sh";
         var cfg = Apply.shellQuote(configPath);
         var logFile = Apply.shellQuote("/tmp/desktop-theme-switcher-editor.log");
 
@@ -202,10 +199,7 @@ PlasmoidItem {
         conds.push("[ -x " + Apply.shellQuote(localBin) + " ] && { " + tryCmd(Apply.shellQuote(localBin)) + "; exit 0; }");
         conds.push("command -v desktop-theme-switcher-editor >/dev/null 2>&1 && { setsid desktop-theme-switcher-editor </dev/null >>$LOG 2>&1 & echo launched:$!; exit 0; }");
         conds.push("[ -x " + Apply.shellQuote(script) + " ] && { " + tryCmd(Apply.shellQuote(script)) + "; exit 0; }");
-        conds.push("[ -x " + Apply.shellQuote(knownRepo) + " ] && { " + tryCmd(Apply.shellQuote(knownRepo)) + "; exit 0; }");
-        // shallow find fallback (Documentos tree, limited depth)
-        conds.push("F=$(find " + Apply.shellQuote(home + "/Documentos") + " -maxdepth 6 -path '*/theme-editor/run.sh' -type f 2>/dev/null | head -n 1); [ -n \"$F\" ] && [ -x \"$F\" ] && { setsid \"$F\" </dev/null >>$LOG 2>&1 & echo launched:$F; exit 0; }");
-        conds.push("echo 'editor not found (tried editorPath, ~/.local/bin, PATH, repo, find)' >>$LOG; echo not-found >&2; exit 127");
+        conds.push("echo 'editor not found (tried editorPath, ~/.local/bin, PATH, repo)' >>$LOG; echo not-found >&2; exit 127");
         var cmd = parts.join("; ") + "; " + conds.join("; ");
         launchSource.connectSource(cmd);
         log(i18n("Opening profile editor…"));
