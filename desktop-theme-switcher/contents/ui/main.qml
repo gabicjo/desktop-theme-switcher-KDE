@@ -241,6 +241,7 @@ PlasmoidItem {
             disconnectSource(sourceName);
             if (exitCode !== 0 && stdout.length === 0) {
                 profiles = [];
+                activeIndex = -1;
                 var detail = (stderr || "").trim() || i18n("Could not read %1", root.configPath);
                 addError("config", exitCode, detail);
                 log(i18n("Could not read config: %1", detail));
@@ -250,6 +251,7 @@ PlasmoidItem {
                 root.parseProfiles(stdout);
             } catch (e) {
                 profiles = [];
+                activeIndex = -1;
                 addError("config", -1, e.message);
                 log(i18n("Invalid JSON: %1", e.message));
             }

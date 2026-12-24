@@ -765,6 +765,7 @@ class MainWindow(QMainWindow):
         self.loading = False
         self.dirty = False
         self._konsole_missing_value = ""
+        self._spicetify_missing_value = ""
         self.sample_image = find_sample_image()
 
         central = QWidget()
@@ -1111,6 +1112,7 @@ class MainWindow(QMainWindow):
             except Exception as e:
                 QMessageBox.critical(self, "Error creating config", f"Could not create default config:\n{e}")
                 self.set_status("Error creating default config.")
+                self._reset_form_state()
                 return
         try:
             data = json.loads(self.config_path.read_text())
@@ -1122,6 +1124,7 @@ class MainWindow(QMainWindow):
         except Exception as e:
             QMessageBox.critical(self, "Error loading config", f"Could not read config:\n{e}")
             self.set_status("Error loading config.")
+            self._reset_form_state()
             return
         for i, p in enumerate(self.profiles):
             name = str(p.get("name") or p.get("wallpaper") or f"Profile {i+1}")
@@ -1151,17 +1154,28 @@ class MainWindow(QMainWindow):
                 return
         self.load_profiles()
 
+    def _reset_form_state(self):
+        self.current_index = -1
+        self.clear_form()
+        self.update_previews()
+        self.mark_dirty(False)
+
+    def _drop_missing_combo_value(self, combo, attr):
+        value = getattr(self, attr)
+        if value:
+            idx = combo.findText(value)
+            if idx >= 0:
+                combo.removeItem(idx)
+            setattr(self, attr, "")
+
     def clear_form(self):
         self.loading = True
         self.name_edit.clear()
         self.wallpaper_edit.clear()
         self.obsidian_vault_edit.clear()
         self.obsidian_color_edit.clear()
-        if self._konsole_missing_value:
-            idx = self.konsole_combo.findText(self._konsole_missing_value)
-            if idx >= 0:
-                self.konsole_combo.removeItem(idx)
-            self._konsole_missing_value = ""
+        self._drop_missing_combo_value(self.konsole_combo, "_konsole_missing_value")
+        self._drop_missing_combo_value(self.spicetify_combo, "_spicetify_missing_value")
         for combo in [self.color_combo, self.icon_combo, self.appstyle_combo, self.plasma_combo, self.deco_combo, self.vscode_combo, self.vscode_icon_combo, self.konsole_combo, self.spicetify_combo]:
             combo.setCurrentIndex(0)
             combo.setEditText("")
@@ -1185,25 +1199,24 @@ class MainWindow(QMainWindow):
         self._set_combo(self.deco_combo, str(p.get("windowDecoration", "")))
         self._set_combo(self.vscode_combo, str(p.get("vscodeColorTheme", "")))
         self._set_combo(self.vscode_icon_combo, str(p.get("vscodeIconTheme", "")))
-        self._set_konsole_combo(str(p.get("konsoleColorScheme", "")))
-        self._set_combo(self.spicetify_combo, str(p.get("spicetifyColorScheme", "")))
+        self._set_fixed_combo(self.konsole_combo, str(p.get("konsoleColorScheme", "")), "_konsole_missing_value")
+        self._set_fixed_combo(self.spicetify_combo, str(p.get("spicetifyColorScheme", "")), "_spicetify_missing_value")
         self.obsidian_vault_edit.setText(str(p.get("obsidianVault", "")))
         self.obsidian_color_edit.setText(str(p.get("obsidianAccentColor", "")))
         self.loading = False
         self.update_previews()
 
-    def _set_konsole_combo(self, value):
-        combo = self.konsole_combo
-        if self._konsole_missing_value:
-            idx = combo.findText(self._konsole_missing_value)
-            if idx >= 0:
-                combo.removeItem(idx)
-            self._konsole_missing_value = ""
+    def _set_fixed_combo(self, combo, value, attr):
+        """Set a non-editable combo, keeping an unlisted value from the profile.
+
+        A scheme that was deleted from disk (or an unknown Spicetify theme)
+        stays selectable so that edits to other fields do not drop the saved
+        value. It is removed again when another profile is loaded.
+        """
+        self._drop_missing_combo_value(combo, attr)
         if value and combo.findText(value) < 0:
-            # Keep a scheme that was deleted from disk so that edits to other
-            # fields do not drop the value saved in the profile.
             combo.addItem(value)
-            self._konsole_missing_value = value
+            setattr(self, attr, value)
         self._set_combo(combo, value)
 
     def _set_combo(self, combo, value):
@@ -1433,6 +1446,7 @@ class MainWindow(QMainWindow):
             ("konsoleColorScheme", "Konsole color scheme", set(list_konsole_schemes())),
             ("vscodeColorTheme", "VS Code color theme", set(list_vscode_themes())),
             ("vscodeIconTheme", "VS Code icon theme", set(list_vscode_icon_themes())),
+            ("spicetifyColorScheme", "Spicetify color scheme", set(SPICETIFY_THEMES)),
         ]
         for i, p in enumerate(self.profiles):
             label = str(p.get("name") or p.get("wallpaper") or f"Profile {i+1}")
