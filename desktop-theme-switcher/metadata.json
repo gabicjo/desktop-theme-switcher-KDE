@@ -1,0 +1,18 @@
+{
+  "KPackageStructure": "Plasma/Applet",
+  "KPlugin": {
+    "Id": "com.github.tae.desktopthemeswitcher",
+    "Name": "Desktop Theme Switcher",
+    "Description": "Switch desktop theme profiles (wallpaper, colors, icons, styles) from a JSON config",
+    "Version": "0.1.0",
+    "Category": "Utilities",
+    "License": "GPL-3.0-or-later",
+    "EnabledByDefault": true,
+    "Authors": [
+      {
+        "Name": "Tae"
+      }
+    ]
+  },
+  "X-Plasma-API-Minimum-Version": "6.0"
+}

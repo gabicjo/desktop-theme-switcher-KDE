@@ -1,0 +1,26 @@
+[
+  {
+    "name": "Night",
+    "wallpaper": "/home/youruser/Pictures/wallpapers/night.jpg",
+    "colorScheme": "BreezeDark",
+    "iconTheme": "kora",
+    "applicationStyle": "Breeze",
+    "plasmaStyle": "breeze-dark",
+    "windowDecoration": "org.kde.breeze",
+    "vscodeColorTheme": "Gruvbox Dark Hard",
+    "vscodeIconTheme": "gruvbox-material-icon-theme",
+    "konsoleColorScheme": "Gruvbox",
+    "spicetifyColorScheme": "tokyo-night",
+    "obsidianVault": "/home/youruser/Obsidian/MyVault",
+    "obsidianAccentColor": "#7C5CFF"
+  },
+  {
+    "name": "Day",
+    "wallpaper": "/home/youruser/Pictures/wallpapers/day.jpg",
+    "colorScheme": "BreezeLight",
+    "iconTheme": "kora-light",
+    "applicationStyle": "Breeze",
+    "plasmaStyle": "breeze-light",
+    "windowDecoration": "org.kde.breeze"
+  }
+]

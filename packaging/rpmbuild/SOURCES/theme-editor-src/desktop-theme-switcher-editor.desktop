@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Desktop Theme Switcher Editor
+Comment=Edit Desktop Theme Switcher profiles
+Exec=desktop-theme-switcher-editor
+Icon=preferences-desktop-theme-global
+Terminal=false
+Categories=Settings;Qt;KDE;
