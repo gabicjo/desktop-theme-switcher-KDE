@@ -1,6 +1,6 @@
 [project]
 name = "theme-editor"
-version = "0.1.0"
+version = "1.0.0"
 description = "GUI editor for Desktop Theme Switcher profiles (KDE Plasma 6)"
 authors = [
     { name = "Tae" }
