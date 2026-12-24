@@ -87,12 +87,23 @@ Item {
                 readonly property string wallpaperPath: profile && profile.wallpaper ? String(profile.wallpaper) : ""
                 readonly property string displayName: (profile && profile.name) ? String(profile.name) : (wallpaperPath ? wallpaperPath.split("/").pop() : i18n("Profile %1", index + 1))
 
+                activeFocusOnTab: true
+                Accessible.role: Accessible.Button
+                Accessible.name: card.displayName
+                Accessible.description: card.isActive ? i18n("Active profile") : i18n("Apply profile")
+                Keys.onPressed: function(event) {
+                    if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter || event.key === Qt.Key_Space) {
+                        root.profileSelected(index, card.profile);
+                        event.accepted = true;
+                    }
+                }
+
                 Rectangle {
                     anchors.fill: parent
                     radius: Kirigami.Units.smallSpacing
                     color: Kirigami.Theme.backgroundColor
-                    border.width: card.isActive ? 2 : 1
-                    border.color: card.isActive ? Kirigami.Theme.highlightColor : Kirigami.Theme.separatorColor
+                    border.width: card.activeFocus ? 3 : (card.isActive ? 2 : 1)
+                    border.color: (card.isActive || card.activeFocus) ? Kirigami.Theme.highlightColor : Kirigami.Theme.separatorColor
                     opacity: mouse.containsMouse ? 0.95 : 1.0
 
                     ColumnLayout {
@@ -161,7 +172,10 @@ Item {
                         anchors.fill: parent
                         hoverEnabled: true
                         cursorShape: Qt.PointingHandCursor
-                        onClicked: root.profileSelected(index, card.profile)
+                        onClicked: {
+                            card.forceActiveFocus();
+                            root.profileSelected(index, card.profile);
+                        }
                     }
                 }
             }

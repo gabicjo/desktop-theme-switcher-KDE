@@ -312,14 +312,27 @@ PlasmoidItem {
     Component {
         id: compactComponent
         Kirigami.Icon {
+            id: compactIcon
             source: "preferences-desktop-theme-global"
-            active: compactMouse.containsMouse
+            active: compactMouse.containsMouse || compactIcon.activeFocus
+            activeFocusOnTab: true
+            Accessible.role: Accessible.Button
+            Accessible.name: i18n("Desktop Theme Switcher")
+            Keys.onPressed: function(event) {
+                if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter || event.key === Qt.Key_Space) {
+                    root.expanded = !root.expanded;
+                    event.accepted = true;
+                }
+            }
 
             MouseArea {
                 id: compactMouse
                 anchors.fill: parent
                 hoverEnabled: true
-                onClicked: root.expanded = !root.expanded
+                onClicked: {
+                    compactIcon.forceActiveFocus();
+                    root.expanded = !root.expanded;
+                }
             }
         }
     }

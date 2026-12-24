@@ -79,6 +79,8 @@ Then add the widget: right-click the panel → *Add Widgets…* → search for *
 - **Configure**: opens the profile editor (`theme-editor/main.py`) so you can create/edit/remove profiles.
 - **Reload**: re-reads the JSON config.
 
+Keyboard: the panel icon and the profile cards can be focused with **Tab**. Press **Enter** or **Space** to open the popup or apply the focused profile.
+
 For the Configure button to find the editor after installing the widget, either run the widget from this repo, or put the editor on your PATH, e.g.:
 
 ```bash
