@@ -67,12 +67,24 @@ You can change the config path in the widget settings. After editing the JSON, u
 From this directory:
 
 ```bash
+./install.sh
+```
+
+The script installs (or upgrades) the widget with `kpackagetool6`, links the editor to `~/.local/bin/desktop-theme-switcher-editor`, and installs a desktop entry. Then add the widget: right-click the panel → *Add Widgets…* → search for **Desktop Theme Switcher**.
+
+To uninstall (your `profiles.json` is kept):
+
+```bash
+./uninstall.sh
+```
+
+Manual install:
+
+```bash
 kpackagetool6 --type Plasma/Applet --install ./desktop-theme-switcher
 # to update after changes:
 kpackagetool6 --type Plasma/Applet --upgrade ./desktop-theme-switcher
 ```
-
-Then add the widget: right-click the panel → *Add Widgets…* → search for **Desktop Theme Switcher**.
 
 ## Widget popup buttons
 
@@ -81,7 +93,7 @@ Then add the widget: right-click the panel → *Add Widgets…* → search for *
 
 Keyboard: the panel icon and the profile cards can be focused with **Tab**. Press **Enter** or **Space** to open the popup or apply the focused profile.
 
-For the Configure button to find the editor after installing the widget, either run the widget from this repo, or put the editor on your PATH, e.g.:
+For the Configure button to find the editor after installing the widget, either run the widget from this repo, run `./install.sh`, or put the editor on your PATH, e.g.:
 
 ```bash
 ln -sf "$(pwd)/theme-editor/run.sh" ~/.local/bin/desktop-theme-switcher-editor
@@ -153,4 +165,6 @@ theme-editor/
   run.sh
   desktop-theme-switcher-editor.desktop
 profiles.example.json
+install.sh              # installs widget, editor launcher and desktop entry
+uninstall.sh            # removes them (keeps profiles.json)
 ```
