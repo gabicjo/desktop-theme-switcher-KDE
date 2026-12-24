@@ -118,6 +118,8 @@ It edits `~/.config/desktop-theme-switcher/profiles.json` by default (or set `DT
 
 Features:
 - Create / edit / duplicate / remove profiles
+- Reload asks before discarding unsaved changes
+- Save warns about missing wallpapers, vaults, and themes that are not installed (you can still save)
 - Pick wallpaper with a real image preview
 - Choose installed Color Scheme / Icon Theme / Plasma Style / Window Decoration / VS Code theme (or type a custom value)
 - Choose a Konsole color scheme from `~/.local/share/konsole/*.colorscheme` (installed schemes only)

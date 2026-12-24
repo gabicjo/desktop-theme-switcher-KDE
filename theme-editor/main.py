@@ -1021,7 +1021,7 @@ class MainWindow(QMainWindow):
         root.addWidget(self.status)
 
         # wiring
-        self.reload_btn.clicked.connect(self.load_profiles)
+        self.reload_btn.clicked.connect(self.reload_profiles)
         self.save_btn.clicked.connect(self.save_profiles)
         self.new_btn.clicked.connect(self.new_profile)
         self.duplicate_btn.clicked.connect(self.duplicate_profile)
@@ -1137,6 +1137,19 @@ class MainWindow(QMainWindow):
         else:
             self.set_status(f"Loaded {len(self.profiles)} profile(s).")
         self.update_previews()
+
+    def reload_profiles(self):
+        if self.dirty:
+            res = QMessageBox.question(
+                self,
+                "Unsaved changes",
+                "Reloading discards unsaved changes. Continue?",
+                QMessageBox.Yes | QMessageBox.No,
+                QMessageBox.No,
+            )
+            if res != QMessageBox.Yes:
+                return
+        self.load_profiles()
 
     def clear_form(self):
         self.loading = True
@@ -1409,6 +1422,35 @@ class MainWindow(QMainWindow):
             self.update_previews()
         self.set_status("Profile removed (not saved yet).")
 
+    def validation_warnings(self):
+        warnings = []
+        checks = [
+            ("colorScheme", "color scheme", set(list_color_schemes())),
+            ("iconTheme", "icon theme", set(list_icon_themes())),
+            ("applicationStyle", "application style", set(list_application_styles())),
+            ("plasmaStyle", "Plasma style", set(list_plasma_styles())),
+            ("windowDecoration", "window decoration", set(list_window_decorations())),
+            ("konsoleColorScheme", "Konsole color scheme", set(list_konsole_schemes())),
+            ("vscodeColorTheme", "VS Code color theme", set(list_vscode_themes())),
+            ("vscodeIconTheme", "VS Code icon theme", set(list_vscode_icon_themes())),
+        ]
+        for i, p in enumerate(self.profiles):
+            label = str(p.get("name") or p.get("wallpaper") or f"Profile {i+1}")
+            if not any(str(v).strip() for k, v in p.items()
+                       if k != "name" and not isinstance(v, (dict, list))):
+                warnings.append(f"{label}: profile has no settings")
+            wp = expand_home(str(p.get("wallpaper", "")).strip())
+            if wp and not os.path.isfile(wp):
+                warnings.append(f"{label}: wallpaper file not found: {wp}")
+            for key, title, valid in checks:
+                val = str(p.get(key, "")).strip()
+                if val and valid and val not in valid:
+                    warnings.append(f"{label}: {title} not found in installed list: {val}")
+            vault = expand_home(str(p.get("obsidianVault", "")).strip())
+            if vault and not Path(vault).is_dir():
+                warnings.append(f"{label}: Obsidian vault folder not found: {vault}")
+        return warnings
+
     def save_profiles(self):
         # apply current form state
         if self.current_index >= 0:
@@ -1437,6 +1479,19 @@ class MainWindow(QMainWindow):
                 else:
                     invalid_obsidian.append((p.get("name") or f"Profile {i+1}", raw))
                     del p["obsidianAccentColor"]
+        warnings = self.validation_warnings()
+        if warnings:
+            details = "\n".join("• " + w for w in warnings)
+            res = QMessageBox.warning(
+                self,
+                "Profile validation",
+                "Some saved values may not work when applied:\n\n" + details + "\n\nSave anyway?",
+                QMessageBox.Save | QMessageBox.Cancel,
+                QMessageBox.Cancel,
+            )
+            if res != QMessageBox.Save:
+                self.set_status("Save cancelled: fix the validation warnings first.")
+                return
         try:
             self.config_path.parent.mkdir(parents=True, exist_ok=True)
             tmp = self.config_path.with_suffix(".json.tmp")
